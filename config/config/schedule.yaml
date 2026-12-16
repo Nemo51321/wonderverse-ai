@@ -1,0 +1,218 @@
+
+# ============================================================
+# WONDERVERSE AI
+# SMART PRODUCTION AND PUBLISHING SCHEDULE
+# Version: 1.0.0
+# ============================================================
+
+timezone: "UTC"
+
+system:
+  enabled: true
+  mode: "quality_first"
+  cloud_execution: true
+  zero_cost_only: true
+  pause_when_resources_unavailable: true
+  resume_automatically_when_available: true
+
+# ------------------------------------------------------------
+# PRODUCTION TARGETS
+# ------------------------------------------------------------
+
+production:
+  target:
+    videos_per_week: 2
+    minimum_videos_per_week: 0
+    maximum_videos_per_week: 2
+
+  formats:
+    shorts:
+      enabled: true
+      target_per_week: 1
+      preferred_duration_seconds: 45
+      minimum_duration_seconds: 15
+      maximum_duration_seconds: 60
+      aspect_ratio: "9:16"
+
+    long:
+      enabled: true
+      target_per_week: 1
+      preferred_duration_seconds: 480
+      minimum_duration_seconds: 180
+      maximum_duration_seconds: 900
+      aspect_ratio: "16:9"
+
+  priority:
+    quality: 1
+    originality: 2
+    audience_value: 3
+    consistency: 4
+    quantity: 5
+
+# ------------------------------------------------------------
+# CONTENT RESEARCH
+# ------------------------------------------------------------
+
+research:
+  enabled: true
+  run_frequency_hours: 24
+  maximum_research_jobs_per_run: 1
+  collect_trending_topics: true
+  analyze_competitors: true
+  evaluate_previous_performance: true
+  save_research_results: true
+
+# ------------------------------------------------------------
+# PRODUCTION WINDOWS
+# ------------------------------------------------------------
+
+production_windows:
+  enabled: true
+
+  preferred_days:
+    - "Monday"
+    - "Thursday"
+
+  allow_production_outside_schedule: true
+  allow_delayed_production: true
+
+  maximum_concurrent_jobs: 1
+
+# ------------------------------------------------------------
+# PUBLISHING SCHEDULE
+# ------------------------------------------------------------
+
+publishing:
+  enabled: true
+  mode: "scheduled"
+
+  preferred_days:
+    - "Tuesday"
+    - "Friday"
+
+  preferred_hour_utc: 16
+  randomize_minutes: true
+  randomization_range_minutes: 20
+
+  require_quality_approval: true
+  require_video_validation: true
+  require_metadata_validation: true
+
+  default_privacy: "private"
+  publish_only_after_validation: true
+
+  if_not_ready:
+    action: "delay"
+    preserve_original_schedule: false
+    maximum_delay_days: 14
+
+# ------------------------------------------------------------
+# FREE QUOTA MANAGEMENT
+# ------------------------------------------------------------
+
+quota:
+  enabled: true
+
+  check_before_every_job: true
+  track_daily_limits: true
+  track_monthly_limits: true
+
+  when_exhausted:
+    action: "pause"
+    retry_automatically: true
+    retry_interval_hours: 24
+
+  when_provider_recovers:
+    action: "resume_pending_jobs"
+
+  never_purchase_credits: true
+  never_upgrade_subscription: true
+  never_use_paid_fallback: true
+
+# ------------------------------------------------------------
+# JOB QUEUE
+# ------------------------------------------------------------
+
+queue:
+  enabled: true
+  persistent: true
+  database: "sqlite"
+
+  priorities:
+    urgent: 1
+    normal: 2
+    low: 3
+
+  retry:
+    enabled: true
+    maximum_attempts: 5
+    initial_delay_seconds: 300
+    maximum_delay_seconds: 604800
+    exponential_backoff: true
+
+  preserve_jobs_after_restart: true
+  prevent_duplicate_jobs: true
+  prevent_duplicate_publications: true
+
+# ------------------------------------------------------------
+# RESOURCE MANAGEMENT
+# ------------------------------------------------------------
+
+resources:
+  maximum_memory_usage_percent: 85
+  maximum_disk_usage_percent: 85
+
+  stop_if_memory_insufficient: true
+  stop_if_disk_insufficient: true
+  stop_if_render_resources_unavailable: true
+
+  prefer_lightweight_generation: true
+  use_local_models_only_when_resources_allow: true
+
+# ------------------------------------------------------------
+# FAILURE MANAGEMENT
+# ------------------------------------------------------------
+
+failure:
+  pause_on_repeated_errors: true
+  maximum_consecutive_failures: 3
+
+  actions:
+    temporary_error: "retry_later"
+    quota_error: "wait_for_reset"
+    payment_required: "disable_provider"
+    quality_failure: "reject_video"
+    incomplete_render: "preserve_and_retry"
+    authentication_failure: "pause_and_notify"
+
+  preserve_logs: true
+  preserve_job_state: true
+
+# ------------------------------------------------------------
+# NOTIFICATIONS
+# ------------------------------------------------------------
+
+notifications:
+  enabled: true
+  report_on_success: true
+  report_on_failure: true
+  report_on_quota_exhaustion: true
+  report_on_publishing: true
+
+  channels:
+    github_actions_summary: true
+    email: false
+    telegram: false
+
+# ------------------------------------------------------------
+# FINAL GUARANTEES
+# ------------------------------------------------------------
+
+safety:
+  maximum_spending_usd: 0
+  automatic_billing: false
+  paid_services: false
+  bypass_rate_limits: false
+  publish_incomplete_video: false
+  publish_low_quality_video: false
+  prioritize_long_term_reliability: true
