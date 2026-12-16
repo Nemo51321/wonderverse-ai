@@ -9,15 +9,17 @@ from .database import Store
 from .render import render_video
 from .thumbnail import generate_thumbnail
 
-def _upload_existing(cfg,store,job,topic,video_format):
-    video=Path(job["output_path"])
-    if not video.is_file():
-        raise RuntimeError("The previously rendered draft is missing; rerun production before uploading.")
+def _draft_assets(cfg,job,topic,video_format):
     output=cfg.project_root/cfg.settings["storage"]["output_directory"]
-    metadata_path=output/f"{topic['id']}_{video_format}.json"
+    video=Path(job["output_path"]) if job and job.get("output_path") else None
+    metadata=output/f"{topic['id']}_{video_format}.json"
     thumbnail=output/f"{topic['id']}_{video_format}_thumbnail.jpg"
-    if not metadata_path.is_file() or not thumbnail.is_file():
-        raise RuntimeError("Draft metadata or thumbnail is missing; refusing upload.")
+    return video,metadata,thumbnail
+
+def _upload_existing(cfg,store,job,topic,video_format):
+    video,metadata_path,thumbnail=_draft_assets(cfg,job,topic,video_format)
+    if not video or not video.is_file() or not metadata_path.is_file() or not thumbnail.is_file():
+        raise RuntimeError("The rendered draft is incomplete; it must be regenerated before upload.")
     metadata=json.loads(metadata_path.read_text(encoding="utf-8"))
     from .youtube import upload_video
     video_id=upload_video(video,metadata["title"],metadata["description"],metadata["tags"],"private",thumbnail)
@@ -35,13 +37,19 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
         raise RuntimeError("This starter only permits private uploads.")
     store=Store(root/cfg.settings["storage"]["database_path"])
     seed=datetime.now(timezone.utc).date().isoformat()+":"+video_format
-    topic=choose_topic(seed)
-    job_id,created=store.enqueue(f"{topic['id']}:{seed}",video_format)
-    job=store.get_job(job_id)
+    topic=choose_topic(seed); topic_key=f"{topic['id']}:{seed}"
+    job_id,created=store.enqueue(topic_key,video_format); job=store.get_job(job_id)
     if not created:
         if upload and job and job["status"]=="rendered":
-            return _upload_existing(cfg,store,job,topic,video_format)
-        return {"status":"already_exists","job_id":job_id,"topic":topic["title"],"job_status":job["status"] if job else "unknown"}
+            video,metadata_path,thumbnail=_draft_assets(cfg,job,topic,video_format)
+            if video and video.is_file() and metadata_path.is_file() and thumbnail.is_file():
+                return _upload_existing(cfg,store,job,topic,video_format)
+            # Hosted runners are ephemeral. Rebuild if the prior run's media is unavailable.
+            store.set_job(job_id,"failed",error="Rendered media was not present on this runner; rebuilding.")
+            job_id,created=store.enqueue(topic_key,video_format)
+        else:
+            return {"status":"already_exists","job_id":job_id,"topic":topic["title"],"job_status":job["status"] if job else "unknown"}
+    if not created: raise RuntimeError("Unable to safely resume this production job.")
     try:
         script=build_script(topic,video_format); output=root/cfg.settings["storage"]["output_directory"]
         video,subtitles=render_video(script,output,video_format)
