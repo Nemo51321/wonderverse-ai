@@ -1,0 +1,328 @@
+
+# ============================================================
+# WONDERVERSE AI
+# FREE PROVIDER REGISTRY
+# Version: 1.0.0
+#
+# Core policy:
+# - Zero spending
+# - No paid fallback
+# - No automatic billing
+# - Respect provider quotas
+# - Wait when all free providers are unavailable
+# ============================================================
+
+policy:
+  free_only: true
+  maximum_monthly_cost_usd: 0
+  allow_paid_services: false
+  allow_free_trials_requiring_payment: false
+  allow_automatic_billing: false
+  allow_quota_bypass: false
+  allow_account_rotation_to_evade_limits: false
+  respect_provider_terms: true
+  respect_rate_limits: true
+
+  on_quota_exceeded: "wait"
+  on_provider_failure: "try_next_free_provider"
+  on_all_providers_unavailable: "pause_and_queue"
+  on_provider_becoming_paid: "disable_provider"
+
+  require_cost_verification: true
+  require_license_verification: true
+  require_output_quality_check: true
+
+# ------------------------------------------------------------
+# PROVIDER SELECTION
+# ------------------------------------------------------------
+
+selection:
+  strategy: "quality_then_availability"
+  enable_fallback: true
+  maximum_attempts_per_provider: 2
+  maximum_fallback_attempts: 5
+  exponential_backoff: true
+  initial_retry_delay_seconds: 60
+  maximum_retry_delay_seconds: 21600
+
+  prefer_local_tools_when_available: true
+  prefer_open_source: true
+  prefer_no_api_dependency: true
+
+# ------------------------------------------------------------
+# TREND DISCOVERY
+# ------------------------------------------------------------
+
+trend_discovery:
+  enabled: true
+
+  providers:
+    - id: "youtube_data_api"
+      type: "official_api"
+      enabled: true
+      requires_credentials: true
+      cost_mode: "free_quota"
+      priority: 1
+      quota_exceeded_action: "wait"
+
+    - id: "youtube_public_pages"
+      type: "public_web_data"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "free_access"
+      priority: 2
+      respect_access_rules: true
+      avoid_automated_abuse: true
+
+    - id: "google_trends"
+      type: "public_trend_source"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "free_access"
+      priority: 3
+      respect_rate_limits: true
+
+# ------------------------------------------------------------
+# TEXT AND SCRIPT GENERATION
+# ------------------------------------------------------------
+
+text_generation:
+  enabled: true
+
+  providers:
+    - id: "local_templates"
+      type: "local_engine"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+
+    - id: "local_language_model"
+      type: "open_source_local"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 2
+      hardware_dependent: true
+
+  fallback_action: "wait_or_use_local_templates"
+
+  quality:
+    require_original_content: true
+    require_fact_checking: true
+    reject_repetitive_scripts: true
+    reject_unverified_claims: true
+
+# ------------------------------------------------------------
+# IMAGE GENERATION
+# ------------------------------------------------------------
+
+image_generation:
+  enabled: true
+
+  providers:
+    - id: "pillow"
+      type: "procedural_graphics"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+
+    - id: "svg_generator"
+      type: "procedural_graphics"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 2
+
+    - id: "local_image_model"
+      type: "open_source_local"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 3
+      hardware_dependent: true
+
+  fallback_action: "use_procedural_graphics"
+
+# ------------------------------------------------------------
+# VIDEO GENERATION
+# ------------------------------------------------------------
+
+video_generation:
+  enabled: true
+
+  providers:
+    - id: "ffmpeg"
+      type: "video_composition"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+
+    - id: "blender"
+      type: "3d_animation"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 2
+      hardware_dependent: true
+
+  fallback_action: "queue_job"
+  reject_empty_video: true
+  require_complete_render: true
+
+# ------------------------------------------------------------
+# VOICE GENERATION
+# ------------------------------------------------------------
+
+voice_generation:
+  enabled: true
+
+  providers:
+    - id: "local_tts"
+      type: "open_source_local"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+      hardware_dependent: true
+
+  fallback_action: "use_subtitles_without_narration"
+  narration_required_for_all_formats: false
+
+  licensing:
+    verify_model_license: true
+    verify_voice_license: true
+    reject_unlicensed_voice_cloning: true
+
+# ------------------------------------------------------------
+# SUBTITLE GENERATION
+# ------------------------------------------------------------
+
+subtitle_generation:
+  enabled: true
+
+  providers:
+    - id: "local_subtitle_engine"
+      type: "local_processing"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+
+  languages:
+    - "en"
+    - "fa"
+
+  fallback_action: "preserve_job_and_wait"
+  require_timing_validation: true
+
+# ------------------------------------------------------------
+# TRANSLATION
+# ------------------------------------------------------------
+
+translation:
+  enabled: true
+
+  providers:
+    - id: "local_translation_model"
+      type: "open_source_local"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 1
+      hardware_dependent: true
+
+    - id: "local_dictionary"
+      type: "local_dictionary"
+      enabled: true
+      requires_credentials: false
+      cost_mode: "zero_cost"
+      priority: 2
+
+  fallback_action: "wait_for_translation"
+
+# ------------------------------------------------------------
+# THUMBNAIL GENERATION
+# ------------------------------------------------------------
+
+thumbnail_generation:
+  enabled: true
+  provider: "pillow"
+  require_original_design: true
+  require_readable_text: true
+  require_correct_dimensions: true
+
+# ------------------------------------------------------------
+# ANALYTICS
+# ------------------------------------------------------------
+
+analytics:
+  enabled: true
+
+  providers:
+    - id: "youtube_analytics_api"
+      type: "official_api"
+      enabled: true
+      requires_credentials: true
+      cost_mode: "free_quota"
+      priority: 1
+
+  fallback_action: "store_data_and_wait"
+
+# ------------------------------------------------------------
+# STORAGE
+# ------------------------------------------------------------
+
+storage:
+  primary:
+    id: "sqlite"
+    type: "local_database"
+    enabled: true
+    cost_mode: "zero_cost"
+
+  fallback:
+    id: "json"
+    type: "local_file_storage"
+    enabled: true
+    cost_mode: "zero_cost"
+
+# ------------------------------------------------------------
+# MONITORING
+# ------------------------------------------------------------
+
+monitoring:
+  enabled: true
+
+  check_provider_availability: true
+  check_quota_before_execution: true
+  check_license_before_use: true
+  check_cost_before_use: true
+
+  disable_on:
+    - "payment_required"
+    - "subscription_required"
+    - "credit_card_required"
+    - "quota_exhausted"
+    - "license_violation"
+    - "terms_violation"
+
+  queue_when:
+    - "provider_unavailable"
+    - "quota_exhausted"
+    - "free_capacity_unavailable"
+    - "hardware_unavailable"
+
+# ------------------------------------------------------------
+# GLOBAL SAFETY RULE
+# ------------------------------------------------------------
+
+emergency:
+  enabled: true
+  maximum_spending_usd: 0
+  allow_paid_fallback: false
+  allow_unverified_provider: false
+  stop_if_cost_is_uncertain: true
+  preserve_pending_jobs: true
+  never_publish_incomplete_video: true
