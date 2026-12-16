@@ -1,7 +1,7 @@
-"""Run locally once to authorize the YouTube channel; keep token.json private."""
+"""Run locally once to authorize YouTube upload and thumbnail permissions."""
 from pathlib import Path
 from google_auth_oauthlib.flow import InstalledAppFlow
-SCOPES=["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES=["https://www.googleapis.com/auth/youtube.upload","https://www.googleapis.com/auth/youtube.force-ssl"]
 def main():
     client=Path("client_secret.json")
     if not client.is_file():
