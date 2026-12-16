@@ -118,7 +118,7 @@ def create_scene(topic_id,text,index,width,height):
     cx=width//2; cy=int(height*.40); radius=int(min(width*.44,height*.27))
     _scene_art(draw,topic_id,cx,cy,radius,index)
     panel_top=int(height*.70)
-    draw.rounded_rectangle((int(width*.055),panel_top,int(width*.945),int(height*.91),
+    draw.rounded_rectangle((int(width*.055),panel_top,int(width*.945),int(height*.91)),
                            radius=max(18,int(width*.025)),fill=(5,10,25,220),outline=(125,155,205,130),width=max(2,width//500))
     font=_font(max(28,int(width*.052)),True)
     lines=_wrap(draw,text,font,int(width*.78)); line_h=int(font.size*1.25)
