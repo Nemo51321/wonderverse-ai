@@ -26,3 +26,11 @@ jobs:
       - run: PYTHONPATH=src python -m wonderverse.cli check
       - name: Render a smoke-test Short
         run: PYTHONPATH=src python -m wonderverse.cli produce --format shorts
+      - name: Upload smoke-test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wonderverse-ci-smoke-test
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
