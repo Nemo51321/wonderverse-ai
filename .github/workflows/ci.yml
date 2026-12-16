@@ -1,8 +1,9 @@
 name: WONDERVERSE CI
 on:
   push:
-    branches: [main, "setup/**"]
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +27,17 @@ jobs:
       - run: PYTHONPATH=src python -m wonderverse.cli check
       - name: Render a smoke-test Short
         run: PYTHONPATH=src python -m wonderverse.cli produce --format shorts
+      - name: Validate video, audio, subtitles and thumbnail
+        shell: bash
+        run: |
+          VIDEO="$(find output -maxdepth 1 -name '*.mp4' -print -quit)"
+          SRT="$(find output -maxdepth 1 -name '*.srt' -print -quit)"
+          THUMB="$(find output -maxdepth 1 -name '*thumbnail.jpg' -print -quit)"
+          test -n "$VIDEO" && test -s "$VIDEO"
+          test -n "$SRT" && test -s "$SRT"
+          test -n "$THUMB" && test -s "$THUMB"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 "$VIDEO"
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$VIDEO" | grep -q .
       - name: Upload smoke-test output
         if: always()
         uses: actions/upload-artifact@v4
