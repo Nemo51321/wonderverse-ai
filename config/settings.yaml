@@ -1,0 +1,271 @@
+
+# ============================================================
+# WONDERVERSE AI
+# Main Project Configuration
+# Version: 1.0.0
+# ============================================================
+
+project:
+  name: "WONDERVERSE AI"
+  codename: "wonderverse"
+  version: "1.0.0"
+  tagline: "A World of Endless Wonders"
+  environment: "production"
+  timezone: "UTC"
+  language: "en"
+  secondary_language: "fa"
+
+# ------------------------------------------------------------
+# SYSTEM MODE
+# ------------------------------------------------------------
+
+system:
+  enabled: true
+  cloud_execution: true
+  local_execution: false
+  fully_automated: true
+  monthly_budget_usd: 0
+  allow_paid_services: false
+  allow_unlicensed_assets: false
+  publish_without_quality_check: false
+  run_tests_during_development: false
+
+# ------------------------------------------------------------
+# CHANNEL CONFIGURATION
+# ------------------------------------------------------------
+
+youtube:
+  enabled: true
+  channel_name: "WONDERVERSE"
+  channel_handle: ""
+  default_language: "en"
+  subtitle_languages:
+    - "en"
+    - "fa"
+
+  upload:
+    enabled: true
+    privacy_status: "private"
+    auto_publish: false
+    schedule_uploads: true
+    avoid_duplicate_uploads: true
+
+  metadata:
+    include_english_title: true
+    include_persian_description: true
+    generate_tags: true
+    generate_thumbnail: true
+
+# ------------------------------------------------------------
+# CONTENT STRATEGY
+# ------------------------------------------------------------
+
+content:
+  target_audience: "global"
+  language: "English"
+  narration_language: "en"
+  subtitle_languages:
+    - "en"
+    - "fa"
+
+  categories:
+    - id: "visual_puzzles"
+      name: "Visual Puzzles and Mysteries"
+      enabled: true
+      priority: 1
+      weight: 25
+
+    - id: "impossible_worlds"
+      name: "Impossible Worlds and Fantasy Planets"
+      enabled: true
+      priority: 2
+      weight: 20
+
+    - id: "satisfying_animations"
+      name: "Satisfying 3D Animations"
+      enabled: true
+      priority: 3
+      weight: 20
+
+    - id: "twist_stories"
+      name: "Short Stories with Unexpected Twists"
+      enabled: true
+      priority: 4
+      weight: 20
+
+    - id: "miniature_entertainment"
+      name: "Miniature and Special Visual Entertainment"
+      enabled: true
+      priority: 5
+      weight: 15
+
+  originality:
+    require_original_script: true
+    reject_direct_copies: true
+    reject_repetitive_content: true
+    require_transformative_value: true
+    similarity_threshold: 0.80
+
+# ------------------------------------------------------------
+# VIDEO PRODUCTION
+# ------------------------------------------------------------
+
+video:
+  formats:
+    shorts:
+      enabled: true
+      target_duration_seconds: 45
+      minimum_duration_seconds: 15
+      maximum_duration_seconds: 60
+      aspect_ratio: "9:16"
+      resolution: "1080x1920"
+      daily_target: 1
+
+    long:
+      enabled: true
+      target_duration_seconds: 480
+      minimum_duration_seconds: 180
+      maximum_duration_seconds: 900
+      aspect_ratio: "16:9"
+      resolution: "1920x1080"
+      weekly_target: 2
+
+  production:
+    prefer_quality_over_quantity: true
+    require_complete_render: true
+    require_audio_track: true
+    require_valid_subtitles: true
+    require_thumbnail: true
+    require_metadata: true
+    reject_empty_video: true
+
+# ------------------------------------------------------------
+# TREND DISCOVERY
+# ------------------------------------------------------------
+
+trends:
+  enabled: true
+  discovery_interval_hours: 12
+  maximum_candidates_per_cycle: 50
+
+  scoring:
+    popularity: 0.20
+    growth_velocity: 0.20
+    engagement: 0.15
+    originality: 0.20
+    production_feasibility: 0.15
+    monetization_suitability: 0.10
+
+  filters:
+    reject_expired_trends: true
+    reject_unrelated_topics: true
+    reject_sensitive_topics: true
+    require_global_relevance: true
+
+# ------------------------------------------------------------
+# CONTENT QUALITY
+# ------------------------------------------------------------
+
+quality:
+  enabled: true
+  minimum_score: 85
+
+  checks:
+    script_quality: true
+    originality: true
+    video_integrity: true
+    audio_integrity: true
+    subtitle_integrity: true
+    thumbnail_integrity: true
+    metadata_integrity: true
+    copyright_safety: true
+
+  failure_policy:
+    block_publication: true
+    retry_failed_generation: true
+    maximum_retries: 3
+    save_failed_jobs: true
+
+# ------------------------------------------------------------
+# AUTOMATION SCHEDULE
+# ------------------------------------------------------------
+
+schedule:
+  enabled: true
+  mode: "quality_first"
+  shorts_per_day: 1
+  long_videos_per_week: 2
+  allow_queue_when_quota_exceeded: true
+  pause_when_quality_is_low: true
+
+# ------------------------------------------------------------
+# AI PROVIDERS
+# ------------------------------------------------------------
+
+providers:
+  fallback_enabled: true
+  paid_providers_allowed: false
+  rotate_on_quota_exceeded: true
+  retry_on_temporary_failure: true
+  maximum_provider_retries: 3
+
+  primary:
+    text: "free_provider"
+    image: "open_source"
+    video: "procedural"
+    voice: "open_source"
+    subtitles: "open_source"
+
+# ------------------------------------------------------------
+# ANALYTICS AND LEARNING
+# ------------------------------------------------------------
+
+analytics:
+  enabled: true
+  collect_video_performance: true
+  collect_views: true
+  collect_watch_time: true
+  collect_retention: true
+  collect_engagement: true
+
+  learning:
+    enabled: true
+    learn_from_successful_topics: true
+    learn_from_unsuccessful_topics: true
+    update_topic_weights: true
+    avoid_repeated_failures: true
+
+# ------------------------------------------------------------
+# STORAGE
+# ------------------------------------------------------------
+
+storage:
+  database: "sqlite"
+  database_path: "data/wonderverse.db"
+  temporary_directory: "temp"
+  output_directory: "output"
+  logs_directory: "logs"
+  archive_failed_jobs: true
+
+# ------------------------------------------------------------
+# SECURITY
+# ------------------------------------------------------------
+
+security:
+  credentials_from_environment: true
+  never_store_secrets_in_source: true
+  never_log_credentials: true
+  require_oauth_for_upload: true
+  protect_user_tokens: true
+
+# ------------------------------------------------------------
+# LOGGING
+# ------------------------------------------------------------
+
+logging:
+  enabled: true
+  level: "INFO"
+  console_output: true
+  file_output: true
+  filename: "logs/wonderverse.log"
+  rotate_logs: true
