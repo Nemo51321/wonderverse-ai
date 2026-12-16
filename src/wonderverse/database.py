@@ -35,6 +35,10 @@ class Store:
                 db.execute("UPDATE jobs SET status='queued',error=NULL WHERE id=?",(row["id"],))
                 return row["id"],True
             return row["id"],db.execute("SELECT changes()").fetchone()[0]==1
+    def get_job(self,job_id):
+        with self.connect() as db:
+            row=db.execute("SELECT * FROM jobs WHERE id=?",(job_id,)).fetchone()
+            return dict(row) if row else None
     def set_job(self,job_id,status,output_path=None,error=None):
         with self.connect() as db:
             db.execute("UPDATE jobs SET status=?,output_path=COALESCE(?,output_path),error=? WHERE id=?",
