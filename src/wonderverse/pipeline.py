@@ -17,7 +17,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
     store=Store(root/cfg.settings["storage"]["database_path"])
     seed=datetime.now(timezone.utc).date().isoformat()+":"+video_format
     topic=choose_topic(seed)
-    job_id,created=store.enqueue(topic["id"],video_format)
+    job_id,created=store.enqueue(f"{topic['id']}:{seed}",video_format)
     if not created: return {"status":"already_exists","job_id":job_id,"topic":topic["title"]}
     try:
         script=build_script(topic,video_format); output=root/cfg.settings["storage"]["output_directory"]
@@ -27,7 +27,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
             raise RuntimeError("Rendered video failed the minimum file-integrity check.")
         metadata={"title":script["title"],"description":script["narration"]+"\n\nA WONDERVERSE original visual story.",
                   "tags":["wonderverse","visual story","mystery","short story"],"topic_id":topic["id"]}
-        (output/f"{topic['id']}_{video_format}.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+        (output/f"{topic['topic_id'] if 'topic_id' in topic else topic['id']}_{video_format}.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
         store.set_job(job_id,"rendered",str(video))
         result={"status":"rendered","job_id":job_id,"video":str(video),"subtitles":str(subtitles),
                 "thumbnail":str(thumbnail),"topic":topic["title"]}
