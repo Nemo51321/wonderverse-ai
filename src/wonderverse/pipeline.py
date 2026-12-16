@@ -5,9 +5,10 @@ from datetime import datetime, timezone
 from .config import load_config
 from .content import choose_topic, build_script
 from .database import Store
-from .render import render_video, generate_thumbnail
+from .render import render_video
+from .thumbnail import generate_thumbnail
 
-def run_pipeline(project_root=None, video_format="shorts", upload=False):
+def run_pipeline(project_root=None,video_format="shorts",upload=False):
     cfg=load_config(project_root); root=cfg.project_root
     if upload and not cfg.settings["youtube"]["upload"].get("enabled",False):
         raise RuntimeError("YouTube uploads are disabled in settings.")
@@ -19,8 +20,7 @@ def run_pipeline(project_root=None, video_format="shorts", upload=False):
     job_id,created=store.enqueue(topic["id"],video_format)
     if not created: return {"status":"already_exists","job_id":job_id,"topic":topic["title"]}
     try:
-        script=build_script(topic,video_format)
-        output=root/cfg.settings["storage"]["output_directory"]
+        script=build_script(topic,video_format); output=root/cfg.settings["storage"]["output_directory"]
         video,subtitles=render_video(script,output,video_format)
         thumbnail=generate_thumbnail(script,output,video_format)
         if not video.is_file() or video.stat().st_size<100_000:
@@ -35,10 +35,8 @@ def run_pipeline(project_root=None, video_format="shorts", upload=False):
             from .youtube import upload_video
             video_id=upload_video(video,metadata["title"],metadata["description"],metadata["tags"],
                                   cfg.settings["youtube"]["upload"]["privacy_status"],thumbnail)
-            store.record_published(video_id,topic["id"])
-            store.set_job(job_id,"uploaded",str(video))
+            store.record_published(video_id,topic["id"]); store.set_job(job_id,"uploaded",str(video))
             result.update(status="uploaded",youtube_video_id=video_id)
         return result
     except Exception as exc:
-        store.set_job(job_id,"failed",error=str(exc))
-        raise
+        store.set_job(job_id,"failed",error=str(exc)); raise
