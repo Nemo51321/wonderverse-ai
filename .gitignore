@@ -1,0 +1,145 @@
+
+# ============================================================
+# WONDERVERSE AI - GIT IGNORE
+# Security, temporary files and generated assets
+# ============================================================
+
+# ------------------------------------------------------------
+# Python
+# ------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ------------------------------------------------------------
+# Virtual environments
+# ------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# ------------------------------------------------------------
+# Environment variables and secrets
+# ------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+private/
+credentials/
+credentials.json
+client_secret*.json
+token.json
+token_*.json
+oauth*.json
+service-account*.json
+
+# ------------------------------------------------------------
+# API keys and authentication files
+# ------------------------------------------------------------
+*_credentials.json
+*_secret.json
+*_token.json
+*_auth.json
+
+# ------------------------------------------------------------
+# Databases and local application state
+# ------------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+data/
+state/
+checkpoints/
+
+# ------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------
+logs/
+*.log
+*.log.*
+log/
+
+# ------------------------------------------------------------
+# Temporary and cache files
+# ------------------------------------------------------------
+temp/
+tmp/
+cache/
+.cache/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# ------------------------------------------------------------
+# Generated media
+# ------------------------------------------------------------
+output/
+renders/
+generated/
+downloads/
+thumbnails/
+audio_output/
+video_output/
+subtitle_output/
+
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.flac
+*.m4a
+
+# ------------------------------------------------------------
+# Machine learning model files
+# ------------------------------------------------------------
+models/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.gguf
+
+# ------------------------------------------------------------
+# Operating systems
+# ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ------------------------------------------------------------
+# IDE and editors
+# ------------------------------------------------------------
+.idea/
+.vscode/
+*.code-workspace
+
+# ------------------------------------------------------------
+# Build artifacts
+# ------------------------------------------------------------
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+pip-wheel-metadata/
