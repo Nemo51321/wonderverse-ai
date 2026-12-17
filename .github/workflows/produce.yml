@@ -23,13 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
       - name: Restore lightweight production state
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: data/
           key: wonderverse-state-${{ runner.os }}-${{ github.run_id }}
@@ -52,7 +52,7 @@ jobs:
           UPLOAD_FLAG=""
           if [ "${{ inputs.upload_private }}" = "true" ]; then UPLOAD_FLAG="--upload"; fi
           PYTHONPATH=src python -m wonderverse.cli produce --format "$FORMAT" $UPLOAD_FLAG
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: wonderverse-output
