@@ -30,7 +30,6 @@ def test_media_quality_gate_accepts_valid_short(monkeypatch, tmp_path):
     subtitles.write_text("1\\n00:00:00,000 --> 00:00:02,000\\nA clear caption.\\n", encoding="utf-8")
     thumbnail = tmp_path / "thumbnail.jpg"
     Image.new("RGB", (1280, 720)).save(thumbnail)
-
     probe = {
         "streams": [
             {"codec_type": "video", "width": 1080, "height": 1920},
