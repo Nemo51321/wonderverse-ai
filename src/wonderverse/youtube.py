@@ -20,7 +20,7 @@ def youtube_service():
     if not credentials.valid: raise RuntimeError("YouTube credentials are invalid or expired; re-authorize locally.")
     return build("youtube","v3",credentials=credentials,cache_discovery=False)
 
-def upload_video(video_path,title,description,tags=None,privacy="private",thumbnail_path=None):
+def upload_video(video_path,title,description,tags=None,privacy="private",thumbnail_path=None,subtitle_paths=None):
     if privacy not in {"private","unlisted","public"}: raise ValueError("Invalid privacy status")
     service=youtube_service()
     body={"snippet":{"title":title[:100],"description":description[:5000],
@@ -34,4 +34,13 @@ def upload_video(video_path,title,description,tags=None,privacy="private",thumbn
             service.thumbnails().set(videoId=video_id,media_body=MediaFileUpload(str(thumbnail_path),mimetype="image/jpeg")).execute()
         except Exception as exc:
             warnings.warn(f"Video uploaded, but YouTube thumbnail setting failed: {exc}")
+    for subtitle_path, language, name in (subtitle_paths or []):
+        path=Path(subtitle_path)
+        if not path.is_file() or path.stat().st_size == 0:
+            raise RuntimeError(f"Required {language} caption file is missing: {path}")
+        service.captions().insert(
+            part="snippet",
+            body={"snippet":{"videoId":video_id,"language":language,"name":name,"isDraft":False}},
+            media_body=MediaFileUpload(str(path),mimetype="application/x-subrip",resumable=True)
+        ).execute()
     return video_id
