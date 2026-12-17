@@ -14,6 +14,8 @@ def test_existing_rendered_draft_uploads_privately(monkeypatch,tmp_path):
         "title":"Test story","description":"Test description","tags":["test"]
     }),encoding="utf-8")
     thumbnail=output/"topic_shorts_thumbnail.jpg"; thumbnail.write_bytes(b"jpg")
+    (output/"topic_shorts.en.srt").write_text("1\\n00:00:00,000 --> 00:00:01,000\\nHello\\n",encoding="utf-8")
+    (output/"topic_shorts.fa.srt").write_text("1\\n00:00:00,000 --> 00:00:01,000\\nسلام\\n",encoding="utf-8")
     captured={}
     def fake_upload(*args):
         captured["args"]=args
