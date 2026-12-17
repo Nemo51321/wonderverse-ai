@@ -271,6 +271,7 @@ def build_scene(visual_id, end_frame):
     camera.data.dof.aperture_fstop = 5.6
     bpy.context.scene.camera = camera
     camera.keyframe_insert(data_path="location", frame=1)
+    camera.keyframe_insert(data_path="rotation_euler", frame=1)
     camera.location.x = 8.8
     camera.location.z = 8.0
     camera.keyframe_insert(data_path="location", frame=end_frame)
@@ -278,7 +279,7 @@ def build_scene(visual_id, end_frame):
     camera.keyframe_insert(data_path="rotation_euler", frame=end_frame)
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "EEVEE_NEXT") else "BLENDER_EEVEE"
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.ffmpeg.format = "MPEG4"
@@ -296,7 +297,8 @@ def build_scene(visual_id, end_frame):
     scene.render.image_settings.color_depth = "8"
     scene.render.resolution_percentage = 100
     scene.render.engine = "BLENDER_EEVEE_NEXT"
-    scene.eevee.taa_render_samples = args.samples
+    if hasattr(scene, "eevee"):
+        scene.eevee.taa_render_samples = args.samples
     scene.view_settings.view_transform = "AgX"
     scene.render.use_file_extension = True
     scene.render.ffmpeg.audio_codec = "NONE"
