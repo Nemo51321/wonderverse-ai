@@ -133,10 +133,10 @@ def render_video(script, output_dir, video_format="shorts"):
     _run(
         [
             ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", "clips.txt",
-            "-i", str(narration), "-map", "0:v:0", "-map", "1:a:0",
+            "-i", str(narration.resolve()), "-map", "0:v:0", "-map", "1:a:0",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
             "-af", "apad", "-t", str(duration), "-movflags", "+faststart",
-            str(video),
+            str(video.resolve()),
         ],
         cwd=work,
     )
