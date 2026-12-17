@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .config import load_config
 from .content import choose_topic, build_script
+from .trend_engine import discover_trend
 from .database import Store
 from .render import render_video
 from .thumbnail import generate_thumbnail
@@ -38,7 +39,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
         raise RuntimeError("This starter only permits private uploads.")
     store=Store(root/cfg.settings["storage"]["database_path"])
     seed=datetime.now(timezone.utc).date().isoformat()+":"+video_format
-    topic=choose_topic(seed); topic_key=f"{topic['id']}:{seed}"
+    trend=discover_trend(); topic=choose_topic(seed,trend); topic_key=f"{topic['id']}:{seed}"
     job_id,created=store.enqueue(topic_key,video_format); job=store.get_job(job_id)
     if not created:
         if upload and job and job["status"]=="rendered":
