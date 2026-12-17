@@ -36,7 +36,7 @@ def render_video(script,output_dir,video_format="shorts"):
     if video_format=="long" and duration>900: raise RuntimeError("Narration exceeds the 15-minute limit.")
     per_scene=duration/len(scenes)
     for index,text in enumerate(scenes):
-        frame=create_scene(script["topic_id"],text,index,width,height)
+        frame=create_scene(script.get("visual_id",script["topic_id"]),text,index,width,height)
         frame.save(work/f"scene_{index:02d}.png",optimize=True)
     concat=work/"scenes.txt"
     with concat.open("w",encoding="utf-8") as handle:
