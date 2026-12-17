@@ -9,20 +9,21 @@ on:
         options: [shorts, long]
         default: shorts
       upload_private:
-        description: Upload the finished video as PRIVATE (requires YOUTUBE_TOKEN_JSON secret)
+        description: Upload the finished video as PRIVATE (test only)
         required: true
         type: boolean
         default: false
   schedule:
-    # GitHub cron uses UTC. 09:20 UTC is safely after the YouTube Data API
-    # daily quota reset at midnight Pacific, including daylight-saving changes.
-    # Three Shorts and one long-form production run per week.
+    # GitHub cron is UTC. Runs after the YouTube Data API Pacific-midnight quota reset.
     - cron: "20 9 * * 1"
     - cron: "20 9 * * 3"
     - cron: "20 9 * * 5"
     - cron: "20 9 * * 0"
 permissions:
   contents: read
+concurrency:
+  group: wonderverse-production
+  cancel-in-progress: false
 jobs:
   produce:
     runs-on: ubuntu-latest
@@ -53,18 +54,21 @@ jobs:
         run: test -s models/en_US-lessac-medium.onnx && test -s models/en_US-lessac-medium.onnx.json && piper --help >/dev/null
       - name: Validate configuration
         run: PYTHONPATH=src python -m wonderverse.cli check
-      - name: Render video
+      - name: Render and publish after quality gate
         env:
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           PIPER_MODEL: models/en_US-lessac-medium.onnx
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           FORMAT="shorts"
+          PUBLISH_FLAG="--publish"
           if [ "${{ github.event.schedule }}" = "20 9 * * 0" ]; then FORMAT="long"; fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then FORMAT="${{ inputs.format }}"; fi
-          UPLOAD_FLAG=""
-          if [ "${{ inputs.upload_private }}" = "true" ]; then UPLOAD_FLAG="--upload"; fi
-          PYTHONPATH=src python -m wonderverse.cli produce --format "$FORMAT" $UPLOAD_FLAG
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            FORMAT="${{ inputs.format }}"
+            PUBLISH_FLAG=""
+            if [ "${{ inputs.upload_private }}" = "true" ]; then PUBLISH_FLAG="--upload"; fi
+          fi
+          PYTHONPATH=src python -m wonderverse.cli produce --format "$FORMAT" $PUBLISH_FLAG
       - uses: actions/upload-artifact@v7
         if: always()
         with:
