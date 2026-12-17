@@ -14,8 +14,13 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "0 16 * * 2"
-    - cron: "0 16 * * 5"
+    # GitHub cron uses UTC. 09:20 UTC is safely after the YouTube Data API
+    # daily quota reset at midnight Pacific, including daylight-saving changes.
+    # Three Shorts and one long-form production run per week.
+    - cron: "20 9 * * 1"
+    - cron: "20 9 * * 3"
+    - cron: "20 9 * * 5"
+    - cron: "20 9 * * 0"
 permissions:
   contents: read
 jobs:
@@ -55,7 +60,7 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           FORMAT="shorts"
-          if [ "${{ github.event.schedule }}" = "0 16 * * 5" ]; then FORMAT="long"; fi
+          if [ "${{ github.event.schedule }}" = "20 9 * * 0" ]; then FORMAT="long"; fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then FORMAT="${{ inputs.format }}"; fi
           UPLOAD_FLAG=""
           if [ "${{ inputs.upload_private }}" = "true" ]; then UPLOAD_FLAG="--upload"; fi
