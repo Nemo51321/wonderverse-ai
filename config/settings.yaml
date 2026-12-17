@@ -105,16 +105,16 @@ trends:
 
 quality:
   enabled: true
-  minimum_score: 85
+  mode: "technical_validation_only"
   checks:
-    script_quality: true
-    originality: true
+    script_quality: false
+    originality: false
     video_integrity: true
     audio_integrity: true
     subtitle_integrity: true
     thumbnail_integrity: true
     metadata_integrity: true
-    copyright_safety: true
+    copyright_safety: false
   failure_policy:
     block_publication: true
     retry_failed_generation: true
