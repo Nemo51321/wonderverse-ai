@@ -8,6 +8,10 @@ from wonderverse.database import Store
 from wonderverse.pipeline import validate_media
 
 
+def _write_srt(path, caption="A clear caption."):
+    path.write_text(chr(10).join(["1", "00:00:00,000 --> 00:00:02,000", caption, ""]), encoding="utf-8")
+
+
 def test_shorts_script_has_contextual_and_closing_cta():
     script = build_script(TOPICS[1], "shorts")
     assert any("spot the clue" in line.lower() for line in script["scenes"])
@@ -27,7 +31,7 @@ def test_media_quality_gate_accepts_valid_short(monkeypatch, tmp_path):
     video = tmp_path / "sample.mp4"
     video.write_bytes(b"x" * 100_001)
     subtitles = tmp_path / "sample.en.srt"
-    subtitles.write_text("1\\n00:00:00,000 --> 00:00:02,000\\nA clear caption.\\n", encoding="utf-8")
+    _write_srt(subtitles)
     thumbnail = tmp_path / "thumbnail.jpg"
     Image.new("RGB", (1280, 720)).save(thumbnail)
     probe = {
@@ -50,7 +54,7 @@ def test_media_quality_gate_rejects_missing_audio(monkeypatch, tmp_path):
     video = tmp_path / "sample.mp4"
     video.write_bytes(b"x" * 100_001)
     subtitles = tmp_path / "sample.en.srt"
-    subtitles.write_text("1\\n00:00:00,000 --> 00:00:02,000\\nCaption.\\n", encoding="utf-8")
+    _write_srt(subtitles, "Caption.")
     thumbnail = tmp_path / "thumbnail.jpg"
     Image.new("RGB", (1280, 720)).save(thumbnail)
     probe = {"streams": [{"codec_type": "video", "width": 1080, "height": 1920}],
