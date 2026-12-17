@@ -20,13 +20,14 @@ def _stamp(seconds):
 
 
 def _write_srt(path, lines, duration):
-    per_scene = duration / len(lines)
+    weights = [max(1, len(line.split())) for line in lines]
+    total_words = sum(weights)
+    cursor = 0.0
     with path.open("w", encoding="utf-8") as handle:
-        for i, line in enumerate(lines):
-            handle.write(
-                f"{i + 1}\n{_stamp(i * per_scene)} --> "
-                f"{_stamp((i + 1) * per_scene)}\n{line}\n\n"
-            )
+        for i, (line, weight) in enumerate(zip(lines, weights)):
+            end = duration if i == len(lines) - 1 else cursor + duration * weight / total_words
+            handle.write(f"{i + 1}\n{_stamp(cursor)} --> {_stamp(end)}\n{line}\n\n")
+            cursor = end
 
 
 def _run(command, *, cwd=None, input_text=None):
@@ -73,7 +74,7 @@ def render_video(script, output_dir, video_format="shorts"):
         spoken_seconds = audio.getnframes() / float(audio.getframerate())
 
     duration = (
-        max(45, math.ceil(spoken_seconds + 2))
+        max(15, math.ceil(spoken_seconds + 1))
         if video_format == "shorts"
         else max(61, math.ceil(spoken_seconds + 2))
     )
@@ -83,7 +84,10 @@ def render_video(script, output_dir, video_format="shorts"):
         raise RuntimeError("Narration exceeds the 15-minute limit.")
 
     total_frames = duration * 30
-    base_frames, extra_frames = divmod(total_frames, len(scenes))
+    weights = [max(1, len(line.split())) for line in scenes]
+    total_weight = sum(weights)
+    frame_counts = [total_frames * weight // total_weight for weight in weights]
+    frame_counts[-1] += total_frames - sum(frame_counts)
     clip_names = []
 
     for index, scene_text in enumerate(scenes):
@@ -98,7 +102,7 @@ def render_video(script, output_dir, video_format="shorts"):
         clip_name = f"clip_{index:02d}.mp4"
         frame.save(work / image_name, optimize=True)
 
-        frame_count = base_frames + (1 if index < extra_frames else 0)
+        frame_count = frame_counts[index]
         # Each scene gets a distinct, slow camera path rather than a static hold.
         direction = 1 if index % 2 == 0 else -1
         horizontal = (
@@ -142,5 +146,5 @@ def render_video(script, output_dir, video_format="shorts"):
     )
 
     en_srt = out / f"{script['topic_id']}_{video_format}.en.srt"
-    _write_srt(en_srt, scenes, duration)
+    _write_srt(en_srt, scenes, spoken_seconds)
     return video, en_srt
