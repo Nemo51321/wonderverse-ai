@@ -15,10 +15,6 @@ project:
   language: "en"
   secondary_language: "fa"
 
-# ------------------------------------------------------------
-# SYSTEM MODE
-# ------------------------------------------------------------
-
 system:
   enabled: true
   cloud_execution: true
@@ -30,10 +26,6 @@ system:
   publish_without_quality_check: false
   run_tests_during_development: false
 
-# ------------------------------------------------------------
-# CHANNEL CONFIGURATION
-# ------------------------------------------------------------
-
 youtube:
   enabled: true
   channel_name: "WONDERVERSE"
@@ -41,7 +33,6 @@ youtube:
   default_language: "en"
   subtitle_languages:
     - "en"
-    - "fa"
 
   upload:
     enabled: true
@@ -56,17 +47,12 @@ youtube:
     generate_tags: true
     generate_thumbnail: true
 
-# ------------------------------------------------------------
-# CONTENT STRATEGY
-# ------------------------------------------------------------
-
 content:
   target_audience: "global"
   language: "English"
   narration_language: "en"
   subtitle_languages:
     - "en"
-    - "fa"
 
   categories:
     - id: "visual_puzzles"
@@ -74,25 +60,21 @@ content:
       enabled: true
       priority: 1
       weight: 25
-
     - id: "impossible_worlds"
       name: "Impossible Worlds and Fantasy Planets"
       enabled: true
       priority: 2
       weight: 20
-
     - id: "satisfying_animations"
       name: "Satisfying 3D Animations"
       enabled: true
       priority: 3
       weight: 20
-
     - id: "twist_stories"
       name: "Short Stories with Unexpected Twists"
       enabled: true
       priority: 4
       weight: 20
-
     - id: "miniature_entertainment"
       name: "Miniature and Special Visual Entertainment"
       enabled: true
@@ -106,10 +88,6 @@ content:
     require_transformative_value: true
     similarity_threshold: 0.80
 
-# ------------------------------------------------------------
-# VIDEO PRODUCTION
-# ------------------------------------------------------------
-
 video:
   formats:
     shorts:
@@ -120,6 +98,7 @@ video:
       aspect_ratio: "9:16"
       resolution: "1080x1920"
       daily_target: 1
+      weekly_target: 3
 
     long:
       enabled: true
@@ -128,7 +107,7 @@ video:
       maximum_duration_seconds: 900
       aspect_ratio: "16:9"
       resolution: "1920x1080"
-      weekly_target: 2
+      weekly_target: 1
 
   production:
     prefer_quality_over_quantity: true
@@ -139,15 +118,10 @@ video:
     require_metadata: true
     reject_empty_video: true
 
-# ------------------------------------------------------------
-# TREND DISCOVERY
-# ------------------------------------------------------------
-
 trends:
   enabled: true
   discovery_interval_hours: 12
   maximum_candidates_per_cycle: 50
-
   scoring:
     popularity: 0.20
     growth_velocity: 0.20
@@ -155,21 +129,15 @@ trends:
     originality: 0.20
     production_feasibility: 0.15
     monetization_suitability: 0.10
-
   filters:
     reject_expired_trends: true
     reject_unrelated_topics: true
     reject_sensitive_topics: true
     require_global_relevance: true
 
-# ------------------------------------------------------------
-# CONTENT QUALITY
-# ------------------------------------------------------------
-
 quality:
   enabled: true
   minimum_score: 85
-
   checks:
     script_quality: true
     originality: true
@@ -179,28 +147,29 @@ quality:
     thumbnail_integrity: true
     metadata_integrity: true
     copyright_safety: true
-
   failure_policy:
     block_publication: true
     retry_failed_generation: true
     maximum_retries: 3
     save_failed_jobs: true
 
-# ------------------------------------------------------------
-# AUTOMATION SCHEDULE
-# ------------------------------------------------------------
-
 schedule:
   enabled: true
-  mode: "quality_first"
-  shorts_per_day: 1
-  long_videos_per_week: 2
+  mode: "quality_first_adaptive"
+  timezone: "UTC"
+  maximum_videos_per_day: 1
+  shorts_per_week: 3
+  long_videos_per_week: 1
+  preferred_schedule_utc:
+    shorts:
+      - "Monday 09:20"
+      - "Wednesday 09:20"
+      - "Friday 09:20"
+    long:
+      - "Sunday 09:20"
+  adaptive_daily_target_enabled: true
   allow_queue_when_quota_exceeded: true
   pause_when_quality_is_low: true
-
-# ------------------------------------------------------------
-# AI PROVIDERS
-# ------------------------------------------------------------
 
 providers:
   fallback_enabled: true
@@ -208,17 +177,12 @@ providers:
   rotate_on_quota_exceeded: true
   retry_on_temporary_failure: true
   maximum_provider_retries: 3
-
   primary:
     text: "free_provider"
     image: "open_source"
     video: "procedural"
     voice: "open_source"
     subtitles: "open_source"
-
-# ------------------------------------------------------------
-# ANALYTICS AND LEARNING
-# ------------------------------------------------------------
 
 analytics:
   enabled: true
@@ -227,17 +191,12 @@ analytics:
   collect_watch_time: true
   collect_retention: true
   collect_engagement: true
-
   learning:
     enabled: true
     learn_from_successful_topics: true
     learn_from_unsuccessful_topics: true
     update_topic_weights: true
     avoid_repeated_failures: true
-
-# ------------------------------------------------------------
-# STORAGE
-# ------------------------------------------------------------
 
 storage:
   database: "sqlite"
@@ -247,20 +206,12 @@ storage:
   logs_directory: "logs"
   archive_failed_jobs: true
 
-# ------------------------------------------------------------
-# SECURITY
-# ------------------------------------------------------------
-
 security:
   credentials_from_environment: true
   never_store_secrets_in_source: true
   never_log_credentials: true
   require_oauth_for_upload: true
   protect_user_tokens: true
-
-# ------------------------------------------------------------
-# LOGGING
-# ------------------------------------------------------------
 
 logging:
   enabled: true
