@@ -37,7 +37,7 @@ def upload_video(video_path, title, description, tags=None, privacy="private", t
         "snippet": {"title": title[:100], "description": description[:5000],
                     "tags": (tags or ["wonderverse", "mystery", "visual entertainment"])[:500],
                     "categoryId": "24", "defaultLanguage": "en"},
-        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "status": {"privacyStatus": privacy},
     }
     media = MediaFileUpload(str(video_path), mimetype="video/mp4", resumable=True)
     response = service.videos().insert(part="snippet,status", body=body, media_body=media).execute()
