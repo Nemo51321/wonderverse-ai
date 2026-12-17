@@ -56,7 +56,7 @@ publishing:
   preferred_days: ["Monday", "Wednesday", "Friday", "Sunday"]
   preferred_hour_utc: 9
   randomize_minutes: false
-  require_quality_approval: true
+  require_quality_approval: false
   require_video_validation: true
   require_metadata_validation: true
   default_privacy: "public"
