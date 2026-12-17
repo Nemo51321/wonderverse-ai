@@ -12,7 +12,7 @@ def _write_srt(path, lines, duration):
     per_scene=duration/len(lines)
     with path.open("w",encoding="utf-8") as handle:
         for i,line in enumerate(lines):
-            handle.write(f"{i+1}\\n{_stamp(i*per_scene)} --> {_stamp((i+1)*per_scene)}\\n{line}\\n\\n")
+            handle.write(f"{i+1}\n{_stamp(i*per_scene)} --> {_stamp((i+1)*per_scene)}\n{line}\n\n")
 
 def render_video(script,output_dir,video_format="shorts"):
     ffmpeg=shutil.which("ffmpeg")
@@ -41,9 +41,9 @@ def render_video(script,output_dir,video_format="shorts"):
     concat=work/"scenes.txt"
     with concat.open("w",encoding="utf-8") as handle:
         for i in range(len(scenes)):
-            handle.write(f"file 'scene_{i:02d}.png'\\n")
-            handle.write(f"duration {per_scene:.3f}\\n")
-        handle.write(f"file 'scene_{len(scenes)-1:02d}.png'\\n")
+            handle.write(f"file 'scene_{i:02d}.png'\n")
+            handle.write(f"duration {per_scene:.3f}\n")
+        handle.write(f"file 'scene_{len(scenes)-1:02d}.png'\n")
     video=out/f"{script['topic_id']}_{video_format}.mp4"
     motion_filter=(f"zoompan=z='min(zoom+0.00015,1.08)':"
                    f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
