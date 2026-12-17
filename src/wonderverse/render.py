@@ -1,4 +1,4 @@
-"""Narrated video rendering with Piper TTS and aligned bilingual subtitles."""
+"""Narrated video rendering with Piper TTS and English subtitles."""
 from __future__ import annotations
 import math, os, shutil, subprocess, wave
 from pathlib import Path
@@ -24,8 +24,8 @@ def render_video(script,output_dir,video_format="shorts"):
     out=Path(output_dir); out.mkdir(parents=True,exist_ok=True)
     work=out/f"{script['topic_id']}_{video_format}_assets"; work.mkdir(exist_ok=True)
     width,height=(1080,1920) if video_format=="shorts" else (1920,1080)
-    scenes=script["scenes"]; fa_scenes=script.get("fa_scenes",[])
-    if not scenes or len(scenes)!=len(fa_scenes): raise RuntimeError("English and Persian subtitle scripts must both exist and align.")
+    scenes=script["scenes"]
+    if not scenes: raise RuntimeError("Narration scenes are required.")
     narration=work/"narration.wav"
     subprocess.run([piper,"--model",str(model),"--output_file",str(narration)],
                    input=script["narration"],text=True,check=True,capture_output=True)
@@ -53,7 +53,5 @@ def render_video(script,output_dir,video_format="shorts"):
       "-c:a","aac","-b:a","160k","-af","apad","-t",str(duration),"-movflags","+faststart",str(video)],
       check=True,capture_output=True,cwd=str(work))
     en_srt=out/f"{script['topic_id']}_{video_format}.en.srt"
-    fa_srt=out/f"{script['topic_id']}_{video_format}.fa.srt"
     _write_srt(en_srt,scenes,duration)
-    _write_srt(fa_srt,fa_scenes,duration)
-    return video,fa_srt
+    return video,en_srt
