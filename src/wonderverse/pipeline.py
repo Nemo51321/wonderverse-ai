@@ -43,7 +43,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
     if not created:
         if upload and job and job["status"]=="rendered":
             video,metadata_path,thumbnail,en_srt=_draft_assets(cfg,job,topic,video_format)
-            if video and video.is_file() and metadata_path.is_file() and thumbnail.is_file() and en_srt.is_file() and fa_srt.is_file():
+            if video and video.is_file() and metadata_path.is_file() and thumbnail.is_file() and en_srt.is_file():
                 return _upload_existing(cfg,store,job,topic,video_format)
             # Hosted runners are ephemeral. Rebuild if the prior run's media is unavailable.
             store.set_job(job_id,"failed",error="Rendered media was not present on this runner; rebuilding.")
