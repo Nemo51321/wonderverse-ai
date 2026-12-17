@@ -14,7 +14,7 @@ def _write_srt(path, caption="A clear caption."):
 
 def test_shorts_script_has_contextual_and_closing_cta():
     script = build_script(TOPICS[1], "shorts")
-    assert any("spot the clue" in line.lower() for line in script["scenes"])
+    assert any("spotted the clue" in line.lower() for line in script["scenes"])
     assert "subscribe and turn on notifications" in script["scenes"][-1].lower()
 
 
