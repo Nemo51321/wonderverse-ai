@@ -35,16 +35,23 @@ jobs:
           key: wonderverse-state-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             wonderverse-state-${{ runner.os }}-
-      - name: Install system media tools
+      - name: Install media tools and natural voice
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng
-      - run: pip install -r requirements.txt
+          sudo apt-get install -y ffmpeg curl
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          mkdir -p models
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx" -o models/en_US-lessac-medium.onnx
+          curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json" -o models/en_US-lessac-medium.onnx.json
+      - name: Validate natural voice model
+        run: test -s models/en_US-lessac-medium.onnx && test -s models/en_US-lessac-medium.onnx.json && piper --help >/dev/null
       - name: Validate configuration
         run: PYTHONPATH=src python -m wonderverse.cli check
       - name: Render video
         env:
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          PIPER_MODEL: models/en_US-lessac-medium.onnx
         run: |
           FORMAT="shorts"
           if [ "${{ github.event.schedule }}" = "0 16 * * 5" ]; then FORMAT="long"; fi
