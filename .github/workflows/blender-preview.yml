@@ -1,6 +1,11 @@
 name: WONDERVERSE Blender 3D Preview
 
 on:
+  push:
+    branches: [feature/blender-3d-engine]
+    paths:
+      - "scripts/blender_scene.py"
+      - ".github/workflows/blender-preview.yml"
   workflow_dispatch:
     inputs:
       visual_id:
@@ -26,12 +31,12 @@ jobs:
       - name: Install Blender and media probe
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg xvfb libgl1-mesa-dri
           blender --version
       - name: Render cinematic 3D preview
         run: |
           mkdir -p output
-          blender -b --python scripts/blender_scene.py -- \
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 blender -b --python scripts/blender_scene.py -- \
             --output output/wonderverse_3d_preview.mp4 \
             --visual-id "${{ inputs.visual_id }}" \
             --seconds 4 --width 540 --height 960 --fps 24 --samples 8
