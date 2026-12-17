@@ -14,16 +14,16 @@ def _draft_assets(cfg,job,topic,video_format):
     video=Path(job["output_path"]) if job and job.get("output_path") else None
     metadata=output/f"{topic['id']}_{video_format}.json"
     thumbnail=output/f"{topic['id']}_{video_format}_thumbnail.jpg"
-    return video,metadata,thumbnail,output/f"{topic['id']}_{video_format}.en.srt",output/f"{topic['id']}_{video_format}.fa.srt"
+    return video,metadata,thumbnail,output/f"{topic['id']}_{video_format}.en.srt"
 
 def _upload_existing(cfg,store,job,topic,video_format):
-    video,metadata_path,thumbnail,en_srt,fa_srt=_draft_assets(cfg,job,topic,video_format)
-    if not video or not video.is_file() or not metadata_path.is_file() or not thumbnail.is_file() or not en_srt.is_file() or not fa_srt.is_file():
+    video,metadata_path,thumbnail,en_srt=_draft_assets(cfg,job,topic,video_format)
+    if not video or not video.is_file() or not metadata_path.is_file() or not thumbnail.is_file() or not en_srt.is_file():
         raise RuntimeError("The rendered draft is incomplete; it must be regenerated before upload.")
     metadata=json.loads(metadata_path.read_text(encoding="utf-8"))
     from .youtube import upload_video
     video_id=upload_video(video,metadata["title"],metadata["description"],metadata["tags"],"private",thumbnail,
-                 [(en_srt,"en","English"),(fa_srt,"fa","فارسی")])
+                 [(en_srt,"en","English")])
     store.record_published(video_id,topic["id"])
     store.set_job(job["id"],"uploaded",str(video))
     return {"status":"uploaded","job_id":job["id"],"youtube_video_id":video_id,"topic":topic["title"]}
@@ -42,7 +42,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
     job_id,created=store.enqueue(topic_key,video_format); job=store.get_job(job_id)
     if not created:
         if upload and job and job["status"]=="rendered":
-            video,metadata_path,thumbnail,en_srt,fa_srt=_draft_assets(cfg,job,topic,video_format)
+            video,metadata_path,thumbnail,en_srt=_draft_assets(cfg,job,topic,video_format)
             if video and video.is_file() and metadata_path.is_file() and thumbnail.is_file() and en_srt.is_file() and fa_srt.is_file():
                 return _upload_existing(cfg,store,job,topic,video_format)
             # Hosted runners are ephemeral. Rebuild if the prior run's media is unavailable.
@@ -66,8 +66,7 @@ def run_pipeline(project_root=None,video_format="shorts",upload=False):
         if upload:
             from .youtube import upload_video
             video_id=upload_video(video,metadata["title"],metadata["description"],metadata["tags"],"private",thumbnail,
-                                  [(output/f"{topic['id']}_{video_format}.en.srt","en","English"),
-                                   (output/f"{topic['id']}_{video_format}.fa.srt","fa","فارسی")])
+                                  [(output/f"{topic['id']}_{video_format}.en.srt","en","English")])
             store.record_published(video_id,topic["id"]); store.set_job(job_id,"uploaded",str(video))
             result.update(status="uploaded",youtube_video_id=video_id)
         return result
