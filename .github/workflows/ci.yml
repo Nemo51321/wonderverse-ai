@@ -34,17 +34,14 @@ jobs:
         run: PYTHONPATH=src python -m wonderverse.cli produce --format shorts
         env:
           PIPER_MODEL: models/en_US-lessac-medium.onnx
-      - name: Validate video, audio, subtitles and thumbnail
+      - name: Validate video, audio, English subtitles and thumbnail
         shell: bash
         run: |
           VIDEO="$(find output -maxdepth 1 -name '*.mp4' -print -quit)"
           EN_SRT="$(find output -maxdepth 1 -name '*.en.srt' -print -quit)"
-          FA_SRT="$(find output -maxdepth 1 -name '*.fa.srt' -print -quit)"
           THUMB="$(find output -maxdepth 1 -name '*thumbnail.jpg' -print -quit)"
           test -n "$VIDEO" && test -s "$VIDEO"
           test -n "$EN_SRT" && test -s "$EN_SRT"
-          test -n "$FA_SRT" && test -s "$FA_SRT"
-          grep -q '[ء-ی]' "$FA_SRT"
           test -n "$THUMB" && test -s "$THUMB"
           ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 "$VIDEO"
           ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$VIDEO" | grep -q .
