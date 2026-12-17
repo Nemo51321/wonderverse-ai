@@ -1,14 +1,10 @@
-
 # ============================================================
-# WONDERVERSE AI
-# Main Project Configuration
-# Version: 1.0.0
+# WONDERVERSE AI - ZERO-COST QUALITY-FIRST CONFIGURATION
 # ============================================================
-
 project:
   name: "WONDERVERSE AI"
   codename: "wonderverse"
-  version: "1.0.0"
+  version: "1.1.0"
   tagline: "A World of Endless Wonders"
   environment: "production"
   timezone: "UTC"
@@ -24,26 +20,23 @@ system:
   allow_paid_services: false
   allow_unlicensed_assets: false
   publish_without_quality_check: false
-  run_tests_during_development: false
+  run_tests_during_development: true
 
 youtube:
   enabled: true
   channel_name: "WONDERVERSE"
   channel_handle: ""
   default_language: "en"
-  subtitle_languages:
-    - "en"
-
+  subtitle_languages: ["en"]
   upload:
     enabled: true
-    privacy_status: "private"
-    auto_publish: false
+    privacy_status: "public"
+    auto_publish: true
     schedule_uploads: true
     avoid_duplicate_uploads: true
-
   metadata:
     include_english_title: true
-    include_persian_description: true
+    include_persian_description: false
     generate_tags: true
     generate_thumbnail: true
 
@@ -51,36 +44,13 @@ content:
   target_audience: "global"
   language: "English"
   narration_language: "en"
-  subtitle_languages:
-    - "en"
-
+  subtitle_languages: ["en"]
   categories:
-    - id: "visual_puzzles"
-      name: "Visual Puzzles and Mysteries"
-      enabled: true
-      priority: 1
-      weight: 25
-    - id: "impossible_worlds"
-      name: "Impossible Worlds and Fantasy Planets"
-      enabled: true
-      priority: 2
-      weight: 20
-    - id: "satisfying_animations"
-      name: "Satisfying 3D Animations"
-      enabled: true
-      priority: 3
-      weight: 20
-    - id: "twist_stories"
-      name: "Short Stories with Unexpected Twists"
-      enabled: true
-      priority: 4
-      weight: 20
-    - id: "miniature_entertainment"
-      name: "Miniature and Special Visual Entertainment"
-      enabled: true
-      priority: 5
-      weight: 15
-
+    - {id: "visual_puzzles", name: "Visual Puzzles and Mysteries", enabled: true, priority: 1, weight: 25}
+    - {id: "impossible_worlds", name: "Impossible Worlds and Fantasy Planets", enabled: true, priority: 2, weight: 20}
+    - {id: "satisfying_animations", name: "Satisfying 3D Animations", enabled: true, priority: 3, weight: 20}
+    - {id: "twist_stories", name: "Short Stories with Unexpected Twists", enabled: true, priority: 4, weight: 20}
+    - {id: "miniature_entertainment", name: "Miniature and Special Visual Entertainment", enabled: true, priority: 5, weight: 15}
   originality:
     require_original_script: true
     reject_direct_copies: true
@@ -99,16 +69,14 @@ video:
       resolution: "1080x1920"
       daily_target: 1
       weekly_target: 3
-
     long:
       enabled: true
-      target_duration_seconds: 480
-      minimum_duration_seconds: 180
+      target_duration_seconds: 120
+      minimum_duration_seconds: 61
       maximum_duration_seconds: 900
       aspect_ratio: "16:9"
       resolution: "1920x1080"
       weekly_target: 1
-
   production:
     prefer_quality_over_quantity: true
     require_complete_render: true
@@ -120,8 +88,8 @@ video:
 
 trends:
   enabled: true
-  discovery_interval_hours: 12
-  maximum_candidates_per_cycle: 50
+  discovery_interval_hours: 24
+  maximum_candidates_per_cycle: 25
   scoring:
     popularity: 0.20
     growth_velocity: 0.20
@@ -155,19 +123,11 @@ quality:
 
 schedule:
   enabled: true
-  mode: "quality_first_adaptive"
+  mode: "quality_first"
   timezone: "UTC"
   maximum_videos_per_day: 1
   shorts_per_week: 3
   long_videos_per_week: 1
-  preferred_schedule_utc:
-    shorts:
-      - "Monday 09:20"
-      - "Wednesday 09:20"
-      - "Friday 09:20"
-    long:
-      - "Sunday 09:20"
-  adaptive_daily_target_enabled: true
   allow_queue_when_quota_exceeded: true
   pause_when_quality_is_low: true
 
@@ -178,24 +138,24 @@ providers:
   retry_on_temporary_failure: true
   maximum_provider_retries: 3
   primary:
-    text: "free_provider"
+    text: "local_templates"
     image: "open_source"
     video: "procedural"
-    voice: "open_source"
+    voice: "piper_open_source"
     subtitles: "open_source"
 
 analytics:
-  enabled: true
-  collect_video_performance: true
-  collect_views: true
-  collect_watch_time: true
-  collect_retention: true
-  collect_engagement: true
+  enabled: false
+  collect_video_performance: false
+  collect_views: false
+  collect_watch_time: false
+  collect_retention: false
+  collect_engagement: false
   learning:
-    enabled: true
-    learn_from_successful_topics: true
-    learn_from_unsuccessful_topics: true
-    update_topic_weights: true
+    enabled: false
+    learn_from_successful_topics: false
+    learn_from_unsuccessful_topics: false
+    update_topic_weights: false
     avoid_repeated_failures: true
 
 storage:
