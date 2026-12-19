@@ -72,3 +72,10 @@ Requires Python 3.11+, FFmpeg and the Piper voice model.
     PYTHONPATH=src python -m wonderverse.cli check
     PYTHONPATH=src pytest -q
     PYTHONPATH=src python -m wonderverse.cli produce --format shorts
+
+
+## Experimental Blender 3D engine
+
+A separate **WONDERVERSE Blender 3D Preview** workflow is available under Actions. It builds original procedural 3D environments (miniature ocean island and lighthouse, reflective moon, portal doors, kinetic rings, and impossible city) with animated objects, ocean waves, moving camera, cinematic lights and stars.
+
+This is intentionally isolated from scheduled publishing. Run it manually first and inspect the downloadable MP4 artifact. The current production workflow continues using the stable Pillow/FFmpeg renderer until the Blender preview is validated for visual quality, runner stability and render time. The preview workflow uses Blender's free/open-source software and does not require an API key or paid service.
