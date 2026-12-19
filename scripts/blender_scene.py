@@ -10,6 +10,8 @@ import argparse
 import math
 import os
 import random
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -279,22 +281,6 @@ def build_scene(visual_id, end_frame):
     camera.keyframe_insert(data_path="rotation_euler", frame=end_frame)
 
     scene = bpy.context.scene
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-    scene.render.ffmpeg.ffmpeg_preset = "GOOD"
-    scene.render.fps = args.fps
-    scene.frame_start = 1
-    scene.frame_end = end_frame
-    scene.render.filepath = str(Path(args.output).resolve())
-    scene.render.image_settings.color_mode = "RGB"
-    scene.render.resolution_x = args.width
-    scene.render.resolution_y = args.height
-    scene.render.film_transparent = False
-    scene.render.image_settings.color_depth = "8"
-    scene.render.resolution_percentage = 100
     # Select an engine actually exposed by this Blender build. Ubuntu's Blender
     # package may expose legacy EEVEE even when its version number is 5.x.
     available_engines = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
@@ -306,20 +292,6 @@ def build_scene(visual_id, end_frame):
     if hasattr(scene, "eevee"):
         scene.eevee.taa_render_samples = args.samples
     scene.view_settings.view_transform = "AgX"
-    scene.render.use_file_extension = True
-    scene.render.ffmpeg.audio_codec = "NONE"
-    scene.render.ffmpeg.video_bitrate = 6000
-    scene.render.ffmpeg.maxrate = 8000
-    scene.render.ffmpeg.gopsize = args.fps * 2
-    scene.render.ffmpeg.use_max_b_frames = True
-    scene.render.ffmpeg.constant_rate_factor = "HIGH"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.fps_base = 1.0
-    scene.render.filepath = str(Path(args.output).resolve())
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
     scene.render.resolution_percentage = 100
     scene.render.fps = args.fps
     scene.frame_start = 1
@@ -327,6 +299,7 @@ def build_scene(visual_id, end_frame):
     scene.render.resolution_x = args.width
     scene.render.resolution_y = args.height
     scene.render.film_transparent = False
+    # Render portable PNG frames; encode with system FFmpeg after Blender exits.
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "8"
