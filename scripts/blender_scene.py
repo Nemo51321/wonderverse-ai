@@ -321,12 +321,19 @@ def build_scene(visual_id, end_frame):
     scene.render.ffmpeg.codec = "H264"
     scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
     scene.render.resolution_percentage = 100
+    scene.render.fps = args.fps
+    scene.frame_start = 1
+    scene.frame_end = end_frame
+    scene.render.resolution_x = args.width
+    scene.render.resolution_y = args.height
     scene.render.film_transparent = False
-    scene.camera.data.lens = 48
-    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_depth = "8"
+    scene.render.use_file_extension = True
+    scene.render.filepath = str(Path(args.output).resolve().parent / "frame_")
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.35
-    scene.render.filepath = str(Path(args.output).resolve())
     return scene
 
 
@@ -337,8 +344,21 @@ setup_world()
 scene = build_scene(args.visual_id, max(2, round(args.seconds * args.fps)))
 scene.frame_set(1)
 Path(args.output).resolve().parent.mkdir(parents=True, exist_ok=True)
+# Render portable PNG frames; Blender 5.x no longer exposes the legacy
+# FFMPEG image-file enum on some distro builds. Encode the sequence with FFmpeg.
 bpy.ops.render.render(animation=True)
 output = Path(args.output).resolve()
+ffmpeg = shutil.which("ffmpeg")
+if not ffmpeg:
+    raise RuntimeError("FFmpeg is required to encode the Blender frame sequence.")
+pattern = str(output.parent / "frame_%04d.png")
+subprocess.run([
+    ffmpeg, "-y", "-framerate", str(args.fps), "-i", pattern,
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+    "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
+], check=True)
+for frame in output.parent.glob("frame_*.png"):
+    frame.unlink()
 if not output.is_file() or output.stat().st_size < 20_000:
     raise RuntimeError(f"Blender render did not produce a valid video: {output}")
 print(f"WONDERVERSE_BLENDER_OUTPUT={output}")
