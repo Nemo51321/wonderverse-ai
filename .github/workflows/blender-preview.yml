@@ -38,7 +38,7 @@ jobs:
           mkdir -p output
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 blender -b --python scripts/blender_scene.py -- \
             --output output/wonderverse_3d_preview.mp4 \
-            --visual-id "${{ inputs.visual_id }}" \
+            --visual-id "${{ inputs.visual_id || 'tiny-ocean' }}" \
             --seconds 4 --width 540 --height 960 --fps 24 --samples 8
       - name: Validate rendered preview
         run: |
