@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -15,6 +16,29 @@ from .trend_engine import discover_trend
 from .database import Store
 from .render import render_video
 from .thumbnail import generate_thumbnail
+
+
+def build_hashtags(topic, video_format="shorts", trend=None):
+    """Build relevant description hashtags; only call a topic trend-derived when a trend was found."""
+    def tag(value):
+        words = re.findall(r"[A-Za-z0-9]+", str(value or ""))
+        return "#" + "".join(word[:1].upper() + word[1:] for word in words)[:48] if words else None
+
+    candidates = []
+    if trend and trend.get("keyword"):
+        candidates.append(tag(trend["keyword"]))
+    category_tags = {
+        "visual_puzzles": "#VisualPuzzles",
+        "impossible_worlds": "#FantasyWorlds",
+        "satisfying_animations": "#SatisfyingAnimation",
+        "twist_stories": "#MysteryStories",
+        "miniature_entertainment": "#MiniatureWorlds",
+    }
+    candidates.append(category_tags.get(topic.get("category")))
+    candidates.extend(["#3DAnimation", "#Wonderverse"])
+    if video_format == "shorts":
+        candidates.append("#Shorts")
+    return list(dict.fromkeys(item for item in candidates if item))[:5]
 
 
 def validate_media(video, subtitles, thumbnail, video_format, metadata):
@@ -132,10 +156,12 @@ def run_pipeline(project_root=None, video_format="shorts", upload=False, publish
         output = cfg.project_root / cfg.settings["storage"]["output_directory"]
         video, subtitles = render_video(script, output, video_format)
         thumbnail = generate_thumbnail(script, output, video_format)
+        hashtags = build_hashtags(topic, video_format, trend)
         metadata = {
             "title": script["title"],
-            "description": script["narration"] + "\n\nA WONDERVERSE original visual story.\n\nSubscribe for more impossible worlds, visual mysteries, and original stories.",
-            "tags": ["wonderverse", "visual story", "mystery", "animation", "miniature worlds"],
+            "description": script["narration"] + "\\n\\nA WONDERVERSE original visual story.\\n\\nSubscribe for more impossible worlds, visual mysteries, and original stories.\\n\\n" + " ".join(hashtags),
+            "hashtags": hashtags,
+            "tags": [topic.get("trend_keyword", topic.get("category", "wonderverse")), "visual story", "mystery", "animation", "miniature worlds"],
             "topic_id": topic["id"],
         }
         (output / f"{topic['id']}_{video_format}.json").write_text(
