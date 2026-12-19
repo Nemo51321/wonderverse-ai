@@ -326,7 +326,7 @@ if not ffmpeg:
     raise RuntimeError("FFmpeg is required to encode the Blender frame sequence.")
 pattern = str(output.parent / "frame_%04d.png")
 subprocess.run([
-    ffmpeg, "-y", "-framerate", str(args.fps), "-i", pattern,
+    ffmpeg, "-y", "-framerate", str(args.fps), "-start_number", "1", "-i", pattern,
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
     "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output),
 ], check=True)
