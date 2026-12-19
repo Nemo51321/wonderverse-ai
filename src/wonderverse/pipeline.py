@@ -159,7 +159,7 @@ def run_pipeline(project_root=None, video_format="shorts", upload=False, publish
         hashtags = build_hashtags(topic, video_format, trend)
         metadata = {
             "title": script["title"],
-            "description": script["narration"] + "\\n\\nA WONDERVERSE original visual story.\\n\\nSubscribe for more impossible worlds, visual mysteries, and original stories.\\n\\n" + " ".join(hashtags),
+            "description": script["narration"] + "\n\nA WONDERVERSE original visual story.\n\nSubscribe for more impossible worlds, visual mysteries, and original stories.\n\n" + " ".join(hashtags),
             "hashtags": hashtags,
             "tags": [topic.get("trend_keyword", topic.get("category", "wonderverse")), "visual story", "mystery", "animation", "miniature worlds"],
             "topic_id": topic["id"],
