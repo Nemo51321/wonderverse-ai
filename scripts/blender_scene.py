@@ -279,7 +279,6 @@ def build_scene(visual_id, end_frame):
     camera.keyframe_insert(data_path="rotation_euler", frame=end_frame)
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.ffmpeg.format = "MPEG4"
@@ -296,7 +295,14 @@ def build_scene(visual_id, end_frame):
     scene.render.film_transparent = False
     scene.render.image_settings.color_depth = "8"
     scene.render.resolution_percentage = 100
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    # Select an engine actually exposed by this Blender build. Ubuntu's Blender
+    # package may expose legacy EEVEE even when its version number is 5.x.
+    available_engines = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = next(
+        (name for name in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "CYCLES")
+         if name in available_engines),
+        "BLENDER_WORKBENCH",
+    )
     if hasattr(scene, "eevee"):
         scene.eevee.taa_render_samples = args.samples
     scene.view_settings.view_transform = "AgX"
